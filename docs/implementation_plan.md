@@ -1,11 +1,4 @@
-# | ✅ |
-| ✅ |
-| ✅ |
-| ✅ |
-| ✅ |
-| ✅ |
-| ✅ |
-Implementation plan
+# Implementation plan
 
 This plan implements the [c0de concept](concept.md) in sprints. Each sprint has a goal, numbered tasks and a result that can be demonstrated. The development environment is described in [development_environment.md](development_environment.md).
 
