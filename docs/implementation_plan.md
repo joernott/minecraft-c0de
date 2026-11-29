@@ -497,7 +497,7 @@ After sprint 12, every new Minecraft release is added as a new node in its own s
 
 ## Sprint 22: Findings of c0de paint 0.2.0
 
-**Goal:** what c0de paint found in c0de while it was developed. Planned on 2026-11-28; for the next release.
+**Goal:** what c0de paint found in c0de while it was developed. Planned on 2026-11-28; for the next release. On hold since 2026-11-29: the sprint starts when it has more tasks (user decision).
 
 | Task | Description | Done |
 |---|---|:---:|

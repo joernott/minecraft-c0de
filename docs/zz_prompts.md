@@ -941,3 +941,5 @@ I would also like you to review the block object, we currently use. It might not
 For the www-c0de project, wait until the c0de-paint changes are done and incorporate their documentation as well.
 
 The tag has been pushed, continue with c0de-paint
+
+The tag has been poshed. However, wait with sprint 22 of c0de until we have more tasks there.
