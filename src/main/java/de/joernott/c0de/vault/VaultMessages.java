@@ -1,6 +1,7 @@
 package de.joernott.c0de.vault;
 
 import de.joernott.c0de.network.VaultResponsePayload;
+import de.joernott.c0de.vaultfile.VaultFile;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;

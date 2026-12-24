@@ -26,6 +26,21 @@ public abstract class C0deBlockEntity extends BlockEntity {
     /** Called before the block is removed, e.g. to drop the items of the block entity. */
     protected void removed() {}
 
+    /**
+     * Builds the block again on the client, after data that its model shows has changed (the camouflage, task 22.2).
+     * Fabric reads the render data of the block entity when the chunk section is built; NeoForge must be told that
+     * the model data has changed.
+     */
+    protected final void refreshModel() {
+        if (level == null || !level.isClientSide()) {
+            return;
+        }
+        //? if neoforge
+        /*requestModelDataUpdate();*/
+        BlockState state = getBlockState();
+        level.sendBlockUpdated(worldPosition, state, state, net.minecraft.world.level.block.Block.UPDATE_ALL);
+    }
+
     /** Calls {@link #removed} for the blocks of the versions before 1.21.5, from their {@code onRemove}. */
     public final void removedBeforeRemoval() {
         removed();

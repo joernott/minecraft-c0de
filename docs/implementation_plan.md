@@ -488,13 +488,20 @@ After sprint 12, every new Minecraft release is added as a new node in its own s
 | 21.2 | **The layout of TYPE:** `--layout` of the program runner named the block of TYPE `c0de:type_type_block`, a block that doesn't exist, so c0de.at had no 3D view of programs with library types (found in c0de.at task 15.5). It is `c0de:type_library_block`.   Done on 2026-11-22: `ProgramRunner.blockId`; unit test `theBlockOfTypeIsTheLibraryTypeBlock`. | ✅ |
 | 21.3 | Tests on all nodes; release 0.7.2 when the user agrees, who pushes the tag.    Prepared on 2026-11-28: version 0.7.2, CHANGELOG; tag v0.7.2 created locally on the tip of `main`, to be pushed by the user.   Done on 2026-11-28: the user pushed the tag; the release workflow published 0.7.2 to GitHub, Modrinth and CurseForge (a Build on `main` failed on a 429 of Maven Central and passed when its job was run again). | ✅ |
 
-## Sprint 22: Findings of c0de paint 0.2.0
+## Sprint 22: Findings of c0de paint 0.2.0 and of the first modpack
 
-**Goal:** what c0de paint found in c0de while it was developed. Planned on 2026-11-28; for the next release. On hold since 2026-11-29: the sprint starts when it has more tasks (user decision).
+**Goal:** what c0de paint found in c0de while it was developed, and what a modpack with 254 mods showed (2026-12-24): camouflaged blocks were lit differently from real blocks, and the mod was large and used a lot of memory. Planned on 2026-11-28; for the next release. On hold from 2026-11-29 to 2026-12-24, until the sprint had more tasks (user decision).
 
 | Task | Description | Done |
 |---|---|:---:|
 | 22.1 | **Error names of libraries in the runner report:** the report of the program runner shows the `name` of an error only for the errors of c0de; errors of libraries (e.g. CANVAS_LIMIT, 1100, of c0de paint) have none. The runner can take the name from the INTEGER constants of the included libraries with that code (c0de paint task 9.1.7). |  |
+| 22.2 | **Camouflaged blocks look like the real blocks:** camouflaged trigger and display blocks showed a tile pattern in walls, because block entity renderers drew the camouflage with one light value per block. Now the models of the blocks draw the camouflage as a part of the chunk, from the camouflage the block entity hands to the model (model data on NeoForge, render data on Fabric; `client/Camouflage`, four model classes for the model APIs before and since 1.21.11): smooth light, ambient occlusion, biome tint and the render layer of the camouflage block. The fronts of displays stay. | ✅ |
+| 22.2.1 | Block state `opaque` of trigger and display blocks: with a camouflage that hides what is behind it, the block blocks light and hides the faces of its neighbors like that block (`Camouflaged`); it shades the corners of its neighbors and blocks the view like its camouflage. `CamouflageSync` corrects the states of blocks of older worlds when they are loaded. GameTest `camouflageSetsTheBlockStates`. | ✅ |
+| 22.2.2 | Render check (`client/RenderCheck`, `contrib/rendercheck/camouflage.txt`, `scripts/rendercheck_camouflage.sh`, `scripts/compare_screenshots.py`): a development client builds a wall of real blocks and the same wall with 13 camouflaged blocks and takes screenshots, which are compared pixel by pixel. Result on all ten nodes, and on NeoForge 1.21.1 also with Sodium 0.8.15: no pixel differs. | ✅ |
+| 22.2.3 | Found by the render check: on NeoForge before 1.21.11 the model asked for the render types of the camouflage with the random source of the quads, so grass and dirt got another rotation than the real block. The render types are now a part of the model data. | ✅ |
+| 22.3 | **Size and memory of the mod:** measured on a dedicated NeoForge 1.21.1 server (idle after the start, after a forced garbage collection, two runs each): without mods 158 MB of heap, with c0de 0.7.2 193 MB, that is 35 MB for the mod; 31 MB of them for the embedded jar of Bouncy Castle, whose 5800 signed classes NeoForge keeps in memory although the vault uses about 40 of them and the server none. Not a cause: the models of the shaped blocks (107 models, 7741 quads, about 1.5 MB on a 1.21.1 client), the textures (all 16×16 but one), the handbook (0.4 MB of text). | ✅ |
+| 22.3.1 | The project `vaultlib` builds one jar with `VaultFile` (moved to the package `vaultfile`), kdbx and the used classes of Bouncy Castle, moved to packages of c0de; the mod jars contain its classes instead of the jars of the libraries. The mod jars shrink from 8.3 MB to 2.7 MB, and the mod needs 4 MB of heap on the server instead of 35 MB. The licenses of both libraries are in `NOTICE.md`. | ✅ |
+| 22.4 | **No warning screen on NeoForge 26.2 and 26.3:** NeoForge 26.2 deprecated `logoFile` in `neoforge.mods.toml` and showed "mods loaded with 1 warning" at every start (found because the render check waited at that screen); the icon is an `iconFile` there. | ✅ |
 
 ## Risks
 
@@ -504,7 +511,7 @@ After sprint 12, every new Minecraft release is added as a new node in its own s
 | Two loaders double the effort for everything that touches the game. | Platform interface, shared data generation and Stonecutter keep the loader-specific code small. GameTests run on both loaders in CI. |
 | Cursors running every tick slow down servers with many processes. | Performance tests in sprint 11; the scheduler can limit the number of steps per tick. |
 | Running processes depend on loaded chunks and must survive restarts. | Chunk tickets and serialized cursor states (tasks 8.4, 8.7). |
-| The persistent vault needs kdbx and Bouncy Castle (several MB) in the jar, and its protocol crosses client and server. | Only the client uses them; the server only stores bytes. The protocol is tested with GameTests and a fake client (16.7). |
+| The persistent vault needs kdbx and Bouncy Castle in the jar (6 MB as jars; 0.5 MB since task 22.3, which only keeps the used classes), and its protocol crosses client and server. | Only the client uses them; the server only stores bytes. The protocol is tested with GameTests and a fake client (16.7). |
 | The concept still changes during implementation. | The concept is updated as part of the definition of done; `concept_review.md` records decisions. |
 
 ## Decisions

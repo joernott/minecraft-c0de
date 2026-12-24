@@ -3,7 +3,7 @@ package de.joernott.c0de.client;
 import de.joernott.c0de.network.VaultRequestPayload;
 import de.joernott.c0de.network.VaultResponsePayload;
 import de.joernott.c0de.platform.Platform;
-import de.joernott.c0de.vault.VaultFile;
+import de.joernott.c0de.vaultfile.VaultFile;
 import de.joernott.c0de.vault.VaultMessages;
 import java.util.Arrays;
 import java.util.List;

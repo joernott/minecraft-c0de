@@ -1,4 +1,4 @@
-package de.joernott.c0de.vault;
+package de.joernott.c0de.vaultfile;
 
 import de.soderer.utilities.kdbx.KdbxDatabase;
 import de.soderer.utilities.kdbx.KdbxReader;
@@ -21,6 +21,9 @@ import java.util.List;
  * library kdbx (docs/concept/20-lib-security.md). Only the client of the player uses it; the server only stores
  * the encrypted bytes. The secrets are the entries of the group {@code c0de}: the title is the name, the password
  * field the value in the notation of a LITERAL block, and the field {@code c0de-type} the type.
+ *
+ * <p>The class is in a project of its own, which puts it into one jar with kdbx and the classes of Bouncy Castle
+ * that kdbx uses (vaultlib/build.gradle.kts, task 22.3); the mod jars contain the classes of that jar.
  */
 public final class VaultFile {
     /** The group of the secrets. */

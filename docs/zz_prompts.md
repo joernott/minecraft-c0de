@@ -943,3 +943,12 @@ For the www-c0de project, wait until the c0de-paint changes are done and incorpo
 The tag has been pushed, continue with c0de-paint
 
 The tag has been poshed. However, wait with sprint 22 of c0de until we have more tasks there.
+
+
+## 2026-12-24 – Optimization potential and the lighting of camouflaged blocks
+
+there were a few dependabot updates which I merged into  main for minecraft-c0de. I pulled them, so the local copy should be up to date. Also, while I am at home, the test VM got the IP 10.200.200.115.
+
+I'd like you to look closely at minecraft-c0de and check for optimization potential. Currently, the mod is quite large and the memory consumption of my modpack increased quite a bit when I included it.
+
+Also, I noticed, that the lighting on camouflaged blocks seems to be off, compared to surrounding blocks or camouflaged copycat blocks. Looking at the screenshot "C:\Users\white\AppData\Roaming\ModrinthApp\profiles\Explorerflotte 1.99.99\screenshots\2026-12-24_14.09.51.png", you can see a clear tile pattern for the camouflaged screen blocks that is not visible on the "real" white terracotta or blue concrete blocks. They should be indistunguishable from the real blocks.

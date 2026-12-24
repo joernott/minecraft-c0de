@@ -125,14 +125,14 @@ public class FabricClientGameTests implements FabricClientGameTest {
                 throw new AssertionError("Creating the vault: " + created.status() + " " + created.message());
             }
             try {
-                de.joernott.c0de.vault.VaultFile.open(created.file(), "abc12345".toCharArray()).close();
+                de.joernott.c0de.vaultfile.VaultFile.open(created.file(), "abc12345".toCharArray()).close();
             } catch (Exception e) {
                 throw new AssertionError("The new vault doesn't open with the typed password: " + e.getMessage(), e);
             }
             try {
-                de.joernott.c0de.vault.VaultFile.open(created.file(), new char[8]).close();
+                de.joernott.c0de.vaultfile.VaultFile.open(created.file(), new char[8]).close();
                 throw new AssertionError("The new vault opens with a cleared password");
-            } catch (de.joernott.c0de.vault.VaultFile.WrongPasswordException expected) {
+            } catch (de.joernott.c0de.vaultfile.VaultFile.WrongPasswordException expected) {
                 // as it should be
             } catch (Exception e) {
                 throw new AssertionError("Opening with a cleared password: " + e.getMessage(), e);

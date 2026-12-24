@@ -54,6 +54,7 @@ public final class C0de {
         DiskService.register();
         de.joernott.c0de.vault.VaultService.register();
         SheetValidation.register();
+        de.joernott.c0de.blockentity.CamouflageSync.register();
         de.joernott.c0de.compat.ChunkTickets.register();
         ProcessManager.register();
         de.joernott.c0de.process.Activator.register();

@@ -137,6 +137,11 @@ public class NeoForgeGameTests {
         IoTests.displaysShowWhatProgramsPrint(helper);
     }
 
+    @GameTest(template = "empty")
+    public static void camouflageSetsTheBlockStates(GameTestHelper helper) {
+        IoTests.camouflageSetsTheBlockStates(helper);
+    }
+
     @GameTest(template = "empty", timeoutTicks = 300)
     public static void manyProcessesRunAtTheSameTime(GameTestHelper helper) {
         PerformanceTests.manyProcessesRunAtTheSameTime(helper);

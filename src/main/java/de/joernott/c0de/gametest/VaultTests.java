@@ -8,7 +8,7 @@ import de.joernott.c0de.item.ValueItem;
 import de.joernott.c0de.process.Activator;
 import de.joernott.c0de.sheet.SheetOwners;
 import de.joernott.c0de.sheet.SheetValidation;
-import de.joernott.c0de.vault.VaultFile;
+import de.joernott.c0de.vaultfile.VaultFile;
 import de.joernott.c0de.vault.VaultMessages;
 import de.joernott.c0de.vault.VaultService;
 import java.nio.file.Files;

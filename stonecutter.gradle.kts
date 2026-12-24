@@ -27,6 +27,10 @@ stonecutter parameters {
             replace("ResourceLocation", "Identifier")
             replace(".location()", ".identifier()")
         }
+        // The model data of block entities (the camouflage, task 22.2) moved out of the client package
+        string(current.parsed >= "1.21.11" && loader == "neoforge") {
+            replace("net.neoforged.neoforge.client.model.data.", "net.neoforged.neoforge.model.data.")
+        }
         // 26.1 renamed the GUI drawing methods; the overridden headers are Stonecutter conditions in the screens
         string(current.parsed >= "26.1") {
             replace("import net.minecraft.client.gui.GuiGraphics;", "import net.minecraft.client.gui.GuiGraphicsExtractor;")
@@ -52,12 +56,19 @@ stonecutter parameters {
             replace("chunk.z != 0", "chunk.z() != 0")
             replace("player.getTags()", "player.entityTags()")
         }
+        string(current.parsed >= "26.1") {
+            replace("import net.minecraft.world.level.BlockAndTintGetter;", "import net.minecraft.client.renderer.block.BlockAndTintGetter;")
+        }
         string(current.parsed >= "26.2") {
             replace("gameRenderer.getMainCamera()", "gameRenderer.mainCamera()")
         }
         string(current.parsed >= "26.3") {
             replace("PushReaction.BLOCK", "PushReaction.IMMOVEABLE")
             replace("isViewBlocking((state, level, pos) -> false)", "isViewBlocking((state, level, pos, box) -> false)")
+            replace(
+                "isViewBlocking((state, level, pos) -> Camouflaged.viewBlocking(state, level, pos, ",
+                "isViewBlocking((state, level, pos, box) -> Camouflaged.viewBlocking(state, level, pos, box, ",
+            )
             replace("setInvulnerable(true)", "setPermanentlyInvulnerable(true)")
         }
         string(current.parsed >= "26.1" && loader == "neoforge") {

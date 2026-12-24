@@ -3,7 +3,6 @@ package de.joernott.c0de.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.joernott.c0de.blockentity.PidBlockEntity;
-import de.joernott.c0de.blockentity.TriggerBlockEntity;
 import de.joernott.c0de.entity.CursorEntity;
 import de.joernott.c0de.entity.MarkEntity;
 import net.minecraft.client.Minecraft;
@@ -14,10 +13,9 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
 
-/** The renderers of running processes: the cursor entity, the PID block and camouflaged trigger blocks. */
+/** The renderers of running processes: the cursor entity, the marks of lines and the PID block. */
 public final class ProcessRenderers {
     private ProcessRenderers() {}
 
@@ -297,20 +295,6 @@ public final class ProcessRenderers {
                     y += font.lineHeight;
                 }
                 pose.popPose();
-            }
-        }
-    }
-
-    /** Shows the block in the camouflage slot instead of the trigger block. */
-    public static class Camouflage extends C0deBlockEntityRenderer<TriggerBlockEntity> {
-        public Camouflage(BlockEntityRendererProvider.Context context) {}
-
-        @Override
-        protected void draw(
-                TriggerBlockEntity entity, float partialTick, PoseStack pose, Canvas canvas, int light, int overlay) {
-            BlockState state = entity.camouflageState();
-            if (state != null) {
-                canvas.block(pose, state, light, overlay);
             }
         }
     }

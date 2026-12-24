@@ -136,6 +136,11 @@ public class FabricGameTests {
         IoTests.displaysShowWhatProgramsPrint(helper);
     }
 
+    @GameTest(template = SmokeTests.EMPTY_STRUCTURE)
+    public void camouflageSetsTheBlockStates(GameTestHelper helper) {
+        IoTests.camouflageSetsTheBlockStates(helper);
+    }
+
     @GameTest(template = SmokeTests.EMPTY_STRUCTURE, timeoutTicks = 300)
     public void manyProcessesRunAtTheSameTime(GameTestHelper helper) {
         PerformanceTests.manyProcessesRunAtTheSameTime(helper);

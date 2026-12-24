@@ -22,6 +22,12 @@ repositories {
     mavenCentral()
 }
 
+// The libraries of the persistent vault, reduced to the used classes and moved to packages of c0de (vaultlib)
+val vaultLib by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
 dependencies {
     // Used by core (TO_YAML, FROM_YAML, FROM_JSON), embedded in the mod jar
     implementation("org.snakeyaml:snakeyaml-engine:3.2")
@@ -30,19 +36,10 @@ dependencies {
             prefer("3.2")
         }
     }
-    // The persistent vault (task 16.7): KeePass files, read and written only by the client
-    implementation("de.soderer:kdbx:26.1.10")
-    jarJar("de.soderer:kdbx:[26.1.10,27.0)") {
-        version {
-            prefer("26.1.10")
-        }
-    }
-    implementation("org.bouncycastle:bcprov-jdk18on:1.86")
-    jarJar("org.bouncycastle:bcprov-jdk18on:[1.86,2.0)") {
-        version {
-            prefer("1.86")
-        }
-    }
+    // The persistent vault (task 16.7): KeePass files, read and written only by the client. The jar task copies
+    // the classes into the mod jar
+    vaultLib(project(mapOf("path" to ":vaultlib", "configuration" to "shaded")))
+    implementation(files(vaultLib))
 }
 
 // The interpreter is compiled into every node
@@ -91,6 +88,16 @@ neoForge {
             programArguments.addAll("--username", "Tester2")
         }
 
+        // A client that builds the blocks of a script in a new world and takes screenshots (client/RenderCheck.java,
+        // task 22.2): ./gradlew :1.21.1-neoforge:runRenderCheck [-PrenderCheck=<script>]
+        register("renderCheck") {
+            gameDirectory = rootProject.file("run/neoforge-rendercheck$runSuffix")
+            client()
+            programArguments.addAll("--username", "Tester1")
+            val script = providers.gradleProperty("renderCheck").orElse("contrib/rendercheck/camouflage.txt")
+            systemProperty("c0de.renderCheck", rootProject.file(script.get()).absolutePath)
+        }
+
         register("server") {
             gameDirectory = rootProject.file("run/neoforge$runSuffix")
             server()
@@ -110,8 +117,7 @@ neoForge {
 if (sc.current.parsed < "1.21.11") {
     dependencies {
         "additionalRuntimeClasspath"("org.snakeyaml:snakeyaml-engine:3.2")
-        "additionalRuntimeClasspath"("de.soderer:kdbx:26.1.10")
-        "additionalRuntimeClasspath"("org.bouncycastle:bcprov-jdk18on:1.86")
+        "additionalRuntimeClasspath"(files(vaultLib))
     }
 }
 
@@ -143,6 +149,9 @@ tasks {
             register("sources", sc.properties["mod.sources_url"])
             register("issues", sc.properties["mod.issues_url"])
             register("minecraft", sc.properties["mod.mc_compat"])
+            // NeoForge 26.2 deprecated logoFile and warns on a screen of its own at every start (task 22.4): the
+            // square icon is an iconFile there
+            register("logo_key", if (sc.current.parsed >= "26.2") "iconFile" else "logoFile")
         }
 
         filesMatching("META-INF/neoforge.mods.toml") { expand(props) }
@@ -152,6 +161,12 @@ tasks {
 
     named("createMinecraftArtifacts") {
         dependsOn("stonecutterGenerate")
+    }
+
+    // The classes of the vault libraries are a part of the mod jar (task 22.3)
+    named<Jar>("jar") {
+        inputs.files(vaultLib)
+        from({ vaultLib.map { zipTree(it) } }) { exclude("META-INF/**") }
     }
 
     // Includes the license file and the notices of the code taken from other projects in the built mod

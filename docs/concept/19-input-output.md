@@ -84,7 +84,7 @@ A display block shows a screen of 16 columns and 8 rows. Display blocks placed n
 
 Its front is a borderless, very dark gray (#141414) face that shows the screen; the other sides look like iron blocks. Left-clicking a face with the wrench rotates the block around the axis through that face. A display block placed next to another one takes its direction.
 
-Right-clicking a display block with an empty hand opens its dialog, which looks like that of a trigger block: light gray, the player inventory on the left, and on the right the Program and Function buttons, ✔ and one camouflage slot. A full block without a block entity in the camouflage slot camouflages the sides of the display block; taking it out removes the camouflage. Breaking the display block drops the camouflage block.
+Right-clicking a display block with an empty hand opens its dialog, which looks like that of a trigger block: light gray, the player inventory on the left, and on the right the Program and Function buttons, ✔ and one camouflage slot. A full block without a block entity in the camouflage slot camouflages the sides of the display block, which then look exactly like that block (see the trigger block in [Running programs](13-running-programs.md)); taking it out removes the camouflage. Breaking the display block drops the camouflage block.
 
 Binding any block of a wall binds the whole wall; a block that joins a wall takes the binding of the wall. The camouflage belongs to each block on its own.
 

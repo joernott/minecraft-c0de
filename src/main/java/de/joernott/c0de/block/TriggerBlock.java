@@ -17,11 +17,11 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -49,7 +49,10 @@ public class TriggerBlock extends Block implements EntityBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     /** True if a block in the camouflage slot is shown instead of the trigger block. */
-    public static final BooleanProperty CAMOUFLAGED = BooleanProperty.create("camouflaged");
+    public static final BooleanProperty CAMOUFLAGED = de.joernott.c0de.blockentity.Camouflaged.CAMOUFLAGED;
+
+    /** True if the camouflage is an opaque full block, which hides what is behind it and blocks light. */
+    public static final BooleanProperty OPAQUE = de.joernott.c0de.blockentity.Camouflaged.OPAQUE;
 
     private final Kind kind;
 
@@ -57,7 +60,7 @@ public class TriggerBlock extends Block implements EntityBlock {
         super(properties);
         this.kind = kind;
         registerDefaultState(
-                stateDefinition.any().setValue(POWERED, false).setValue(CAMOUFLAGED, false));
+                stateDefinition.any().setValue(POWERED, false).setValue(CAMOUFLAGED, false).setValue(OPAQUE, false));
     }
 
     public Kind kind() {
@@ -66,7 +69,7 @@ public class TriggerBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(POWERED, CAMOUFLAGED);
+        builder.add(POWERED, CAMOUFLAGED, OPAQUE);
     }
 
     /** In the c0de dimension, trigger blocks can only be placed outside of the sheets. */
@@ -194,9 +197,23 @@ public class TriggerBlock extends Block implements EntityBlock {
         }
     }
 
+    /** An opaque camouflage hides what is behind the block; otherwise the block hides nothing. */
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return state.getValue(CAMOUFLAGED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+    //? if >=1.21.2 {
+    /*protected net.minecraft.world.phys.shapes.VoxelShape getOcclusionShape(BlockState state) {
+    *///?} else {
+    protected net.minecraft.world.phys.shapes.VoxelShape getOcclusionShape(
+            BlockState state, BlockGetter level, BlockPos pos) {
+    //?}
+        return de.joernott.c0de.blockentity.Camouflaged.occlusionShape(state);
+    }
+
+    @Override
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        float own = super.getShadeBrightness(state, level, pos);
+        return state.getValue(CAMOUFLAGED)
+                ? de.joernott.c0de.blockentity.Camouflaged.shadeBrightness(level, pos, own)
+                : own;
     }
 
     @Override

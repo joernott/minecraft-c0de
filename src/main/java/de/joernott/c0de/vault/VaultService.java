@@ -14,6 +14,7 @@ import de.joernott.c0de.network.VaultResponsePayload;
 import de.joernott.c0de.platform.Platform;
 import de.joernott.c0de.sheet.ProgramRegistry;
 import de.joernott.c0de.sheet.SheetOwners;
+import de.joernott.c0de.vaultfile.VaultFile;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;

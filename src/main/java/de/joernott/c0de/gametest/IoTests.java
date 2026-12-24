@@ -1,5 +1,7 @@
 package de.joernott.c0de.gametest;
 
+import de.joernott.c0de.blockentity.CamouflageSync;
+import de.joernott.c0de.blockentity.Camouflaged;
 import de.joernott.c0de.blockentity.TriggerBlockEntity;
 import de.joernott.c0de.content.C0deBlocks;
 import de.joernott.c0de.content.C0deItems;
@@ -85,6 +87,59 @@ public final class IoTests {
             }
             helper.succeed();
         });
+    }
+
+    /**
+     * The block states of trigger and display blocks follow their camouflage (task 22.2): {@code camouflaged} with
+     * any block, {@code opaque} only with a block that hides what is behind it. Blocks whose states don't fit, like
+     * those of worlds saved before the state {@code opaque} existed, are corrected when they are loaded.
+     */
+    public static void camouflageSetsTheBlockStates(GameTestHelper helper) {
+        BlockPos triggerPos = new BlockPos(1, 2, 1);
+        BlockPos displayPos = new BlockPos(3, 2, 1);
+        helper.setBlock(triggerPos, C0deBlocks.TRIGGER_BLOCK.get());
+        helper.setBlock(displayPos, C0deBlocks.DISPLAY_BLOCK.get());
+        TriggerBlockEntity trigger = (TriggerBlockEntity) TestCompat.blockEntity(helper, triggerPos);
+        DisplayBlockEntity display = (DisplayBlockEntity) TestCompat.blockEntity(helper, displayPos);
+        List<BlockPos> both = List.of(triggerPos, displayPos);
+        assertCamouflage(helper, both, false, false, "without camouflage");
+
+        trigger.camouflage().setItem(0, new ItemStack(net.minecraft.world.item.Items.STONE));
+        display.camouflage().setItem(0, new ItemStack(net.minecraft.world.item.Items.STONE));
+        assertCamouflage(helper, both, true, true, "as stone");
+        trigger.camouflage().setItem(0, new ItemStack(net.minecraft.world.item.Items.GLASS));
+        display.camouflage().setItem(0, new ItemStack(net.minecraft.world.item.Items.OAK_LEAVES));
+        assertCamouflage(helper, both, true, false, "as glass and leaves");
+        trigger.camouflage().setItem(0, ItemStack.EMPTY);
+        display.camouflage().setItem(0, ItemStack.EMPTY);
+        assertCamouflage(helper, both, false, false, "after the camouflage was taken out");
+
+        // Like a block of an older world: camouflaged as stone, but its state doesn't say that it is opaque
+        trigger.camouflage().setItem(0, new ItemStack(net.minecraft.world.item.Items.STONE));
+        display.camouflage().setItem(0, new ItemStack(net.minecraft.world.item.Items.STONE));
+        for (BlockPos pos : both) {
+            helper.getLevel()
+                    .setBlock(
+                            helper.absolutePos(pos),
+                            helper.getBlockState(pos).setValue(Camouflaged.OPAQUE, false),
+                            net.minecraft.world.level.block.Block.UPDATE_ALL);
+            CamouflageSync.loaded(TestCompat.blockEntity(helper, pos), helper.getLevel());
+        }
+        assertCamouflage(helper, both, true, false, "with the states of an older world");
+        helper.runAfterDelay(3, () -> {
+            assertCamouflage(helper, both, true, true, "after the states were corrected");
+            helper.succeed();
+        });
+    }
+
+    private static void assertCamouflage(
+            GameTestHelper helper, List<BlockPos> blocks, boolean camouflaged, boolean opaque, String when) {
+        for (BlockPos pos : blocks) {
+            var state = helper.getBlockState(pos);
+            helper.assertTrue(
+                    state.getValue(Camouflaged.CAMOUFLAGED) == camouflaged && state.getValue(Camouflaged.OPAQUE) == opaque,
+                    "The block at " + pos + " is " + state + " " + when);
+        }
     }
 
     /**

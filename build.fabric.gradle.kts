@@ -31,6 +31,12 @@ sourceSets.main {
         .forEach { resources.srcDir(it) }
 }
 
+// The libraries of the persistent vault, reduced to the used classes and moved to packages of c0de (vaultlib)
+val vaultLib by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
 dependencies {
     /**
      * Fetches only the required Fabric API modules.
@@ -69,12 +75,16 @@ dependencies {
         "fabric-screen-handler-api-v1",
         "fabric-events-interaction-v0",
         "fabric-model-loading-api-v1",
+        // The camouflage in the models of trigger and display blocks (task 22.2)
+        "fabric-renderer-api-v1",
+        "fabric-block-view-api-v2",
     )
     // Used by core (TO_YAML, FROM_YAML, FROM_JSON), embedded in the mod jar
     include(implementation("org.snakeyaml:snakeyaml-engine:3.2")!!)
-    // The persistent vault (task 16.7): KeePass files, read and written only by the client
-    include(implementation("de.soderer:kdbx:26.1.10")!!)
-    include(implementation("org.bouncycastle:bcprov-jdk18on:1.86")!!)
+    // The persistent vault (task 16.7): KeePass files, read and written only by the client. The jar task copies
+    // the classes into the mod jar
+    vaultLib(project(mapOf("path" to ":vaultlib", "configuration" to "shaded")))
+    implementation(files(vaultLib))
 
     // Players install the complete Fabric API, which fabric.mod.json requires. Development runs need it too.
     modLocalRuntime("net.fabricmc.fabric-api:fabric-api:${sc.properties.get("deps.fabric_api")}")
@@ -109,6 +119,15 @@ loom {
             client()
             programArgs("--username", "Tester2")
             runDirectory = rootProject.file("run/fabric-client2$runSuffix")
+        }
+        // A client that builds the blocks of a script in a new world and takes screenshots (client/RenderCheck.java,
+        // task 22.2): ./gradlew :1.21.1-fabric:runRenderCheck [-PrenderCheck=<script>]
+        register("renderCheck") {
+            client()
+            programArgs("--username", "Tester1")
+            runDirectory = rootProject.file("run/fabric-rendercheck$runSuffix")
+            val script = providers.gradleProperty("renderCheck").orElse("contrib/rendercheck/camouflage.txt")
+            property("c0de.renderCheck", rootProject.file(script.get()).absolutePath)
         }
         // Client GameTests (task 12.4): Fabric API has them since 1.21.4. Not part of `check`, because they need
         // a display (on Linux: xvfb-run ./gradlew :<node>:runClientGameTest)
@@ -163,6 +182,12 @@ tasks {
         filesMatching("fabric.mod.json") { expand(props) }
 
         exclude("META-INF/neoforge.mods.toml")
+    }
+
+    // The classes of the vault libraries are a part of the mod jar (task 22.3)
+    named<Jar>("jar") {
+        inputs.files(vaultLib)
+        from({ vaultLib.map { zipTree(it) } }) { exclude("META-INF/**") }
     }
 
     // Includes the license file and the notices of the code taken from other projects in the built mod

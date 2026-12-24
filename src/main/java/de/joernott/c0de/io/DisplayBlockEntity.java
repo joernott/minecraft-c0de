@@ -35,7 +35,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * left of a display wall (the origin) the screen of the whole wall and the size of the wall. The walls are
  * maintained by {@link DisplayWalls}.
  */
-public class DisplayBlockEntity extends C0deBlockEntity implements Bindable, MenuProvider {
+public class DisplayBlockEntity extends C0deBlockEntity
+        implements Bindable, MenuProvider, de.joernott.c0de.blockentity.Camouflaged {
     /** The characters of a display block: 16 columns and 8 rows. */
     public static final int COLUMNS = 16;
     public static final int ROWS = 8;
@@ -146,9 +147,24 @@ public class DisplayBlockEntity extends C0deBlockEntity implements Bindable, Men
     }
 
     /** The block shown on the sides other than the front, or null. */
+    @Override
     public BlockState camouflageState() {
         return camouflage.getItem(0).getItem() instanceof BlockItem item ? item.getBlock().defaultBlockState() : null;
     }
+
+    //? if fabric {
+    @Override
+    public Object getRenderData() {
+        return camouflageState();
+    }
+    //?}
+
+    //? if neoforge {
+    /*@Override
+    public net.neoforged.neoforge.client.model.data.ModelData getModelData() {
+        return de.joernott.c0de.blockentity.Camouflaged.modelData(camouflageState());
+    }
+    *///?}
 
     /** Blocks that can camouflage a display: full blocks without block entity. */
     public static boolean canCamouflage(ItemStack stack) {
@@ -161,12 +177,14 @@ public class DisplayBlockEntity extends C0deBlockEntity implements Bindable, Men
         if (level == null || level.isClientSide()) {
             return;
         }
-        boolean camouflaged = camouflageState() != null;
-        BlockState state = getBlockState();
-        if (state.getBlock() instanceof DisplayBlock && state.getValue(DisplayBlock.CAMOUFLAGED) != camouflaged) {
-            level.setBlock(worldPosition, state.setValue(DisplayBlock.CAMOUFLAGED, camouflaged), Block.UPDATE_ALL);
-        }
+        de.joernott.c0de.blockentity.Camouflaged.sync(this);
         changed();
+    }
+
+    @Override
+    public void setLevel(net.minecraft.world.level.Level level) {
+        super.setLevel(level);
+        de.joernott.c0de.blockentity.CamouflageSync.loaded(this, level);
     }
 
     /**
@@ -230,7 +248,12 @@ public class DisplayBlockEntity extends C0deBlockEntity implements Bindable, Men
     protected void load(CompoundTag tag, HolderLookup.Provider registries) {
         program = Nbt.string(tag, "program");
         function = Nbt.string(tag, "function");
+        BlockState shown = camouflageState();
         Persist.loadItems(camouflage, Nbt.list(tag, "camouflage", Tag.TAG_COMPOUND), registries);
+        if (shown != camouflageState()) {
+            // The screen changes often, the camouflage rarely: only then the block is built again
+            refreshModel();
+        }
         origin = Nbt.bool(tag, "origin");
         width = Math.max(1, Nbt.integer(tag, "width"));
         height = Math.max(1, Nbt.integer(tag, "height"));

@@ -58,7 +58,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * taken out of the output. A hopper above or beside the block fills the input, a hopper below it empties the
  * output, so trigger blocks can be chained.
  */
-public class TriggerBlockEntity extends C0deBlockEntity implements MenuProvider, WorldlyContainer {
+public class TriggerBlockEntity extends C0deBlockEntity implements MenuProvider, WorldlyContainer, Camouflaged {
     public static final int INVENTORY_SIZE = 27;
     public static final int MIN_INTERVAL = 1;
     public static final int MAX_INTERVAL = 72_000;
@@ -534,20 +534,37 @@ public class TriggerBlockEntity extends C0deBlockEntity implements MenuProvider,
     // ------------------------------------------------------------------------------------------ camouflage
 
     /** The block state shown instead of the trigger block, or null. */
+    @Override
     public BlockState camouflageState() {
         return camouflage.getItem(0).getItem() instanceof BlockItem item ? item.getBlock().defaultBlockState() : null;
     }
+
+    //? if fabric {
+    @Override
+    public Object getRenderData() {
+        return camouflageState();
+    }
+    //?}
+
+    //? if neoforge {
+    /*@Override
+    public net.neoforged.neoforge.client.model.data.ModelData getModelData() {
+        return Camouflaged.modelData(camouflageState());
+    }
+    *///?}
 
     private void camouflageChanged() {
         if (level == null || level.isClientSide()) {
             return;
         }
-        boolean camouflaged = camouflageState() != null;
-        BlockState state = getBlockState();
-        if (state.getBlock() instanceof TriggerBlock && state.getValue(TriggerBlock.CAMOUFLAGED) != camouflaged) {
-            level.setBlock(worldPosition, state.setValue(TriggerBlock.CAMOUFLAGED, camouflaged), Block.UPDATE_ALL);
-        }
+        Camouflaged.sync(this);
         changed();
+    }
+
+    @Override
+    public void setLevel(net.minecraft.world.level.Level level) {
+        super.setLevel(level);
+        CamouflageSync.loaded(this, level);
     }
 
     // ------------------------------------------------------------------------------------------ storage
@@ -601,7 +618,11 @@ public class TriggerBlockEntity extends C0deBlockEntity implements MenuProvider,
         status = Nbt.string(tag, "status");
         Persist.loadItems(input, Nbt.list(tag, "input", Tag.TAG_COMPOUND), registries);
         Persist.loadItems(output, Nbt.list(tag, "output", Tag.TAG_COMPOUND), registries);
+        BlockState shown = camouflageState();
         Persist.loadItems(camouflage, Nbt.list(tag, "camouflage", Tag.TAG_COMPOUND), registries);
+        if (shown != camouflageState()) {
+            refreshModel();
+        }
         held.clear();
         for (Tag item : Nbt.list(tag, "held", Tag.TAG_COMPOUND)) {
             Persist.loadItem(item, registries).ifPresent(held::add);

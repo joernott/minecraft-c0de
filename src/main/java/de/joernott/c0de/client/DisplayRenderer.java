@@ -5,24 +5,19 @@ import de.joernott.c0de.C0de;
 import de.joernott.c0de.core.io.TextScreen;
 import de.joernott.c0de.io.DisplayBlock;
 import de.joernott.c0de.io.DisplayBlockEntity;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Draws display blocks (docs/concept/19-input-output.md): the camouflage, and on the block at the top left of a
- * wall the screen of the whole wall, in the monospace font Monocraft, 16 columns and 8 rows per block. Screens
- * glow, so they are drawn fully lit.
+ * Draws display blocks (docs/concept/19-input-output.md): on the block at the top left of a wall the screen of the
+ * whole wall, in the monospace font Monocraft, 16 columns and 8 rows per block. Screens glow, so they are drawn
+ * fully lit. The camouflage is a part of the model of the block ({@link Camouflage}).
  */
 public class DisplayRenderer extends C0deBlockEntityRenderer<DisplayBlockEntity> {
     /** The font of the screens (assets/c0de/font/monocraft.json). */
@@ -50,11 +45,6 @@ public class DisplayRenderer extends C0deBlockEntityRenderer<DisplayBlockEntity>
     @Override
     protected void draw(
             DisplayBlockEntity entity, float partialTick, PoseStack pose, Canvas canvas, int light, int overlay) {
-        BlockState camouflage = entity.camouflageState();
-        if (camouflage != null) {
-            renderCamouflage(camouflage, entity.getBlockState().getValue(DisplayBlock.FACING), pose, canvas, light,
-                    overlay);
-        }
         TextScreen screen = entity.screen();
         if (!entity.isOrigin() || screen == null) {
             return;
@@ -67,57 +57,6 @@ public class DisplayRenderer extends C0deBlockEntityRenderer<DisplayBlockEntity>
         pose.translate(-0.5F - entity.offsetRight(), 0.5F + entity.offsetDown(), 0.505F);
         draw(screen, entity.wallWidth(), entity.wallHeight(), pose, canvas, Minecraft.getInstance().font);
         pose.popPose();
-    }
-
-    /**
-     * Draws the camouflage block without its face on the front of the display, so that it doesn't flicker with the
-     * front from far away.
-     */
-    private static void renderCamouflage(
-            BlockState state, Direction front, PoseStack pose, Canvas canvas, int light, int overlay) {
-        //? if >=26.1 {
-        /*canvas.block(pose, state, front, light, overlay);
-        *///?} else {
-        Minecraft minecraft = Minecraft.getInstance();
-        RandomSource random = RandomSource.create(42);
-        List<BakedQuad> quads = new ArrayList<>();
-        //? if >=1.21.11 {
-        /*for (var part : minecraft.getBlockRenderer().getBlockModel(state).collectParts(random)) {
-            for (Direction side : Direction.values()) {
-                if (side != front) {
-                    quads.addAll(part.getQuads(side));
-                }
-            }
-            part.getQuads(null).stream().filter(quad -> quad.direction() != front).forEach(quads::add);
-        }
-        *///?} else {
-        net.minecraft.client.resources.model.BakedModel model = minecraft.getBlockRenderer().getBlockModel(state);
-        for (Direction side : Direction.values()) {
-            if (side != front) {
-                random.setSeed(42);
-                quads.addAll(model.getQuads(state, side, random));
-            }
-        }
-        random.setSeed(42);
-        model.getQuads(state, null, random).stream()
-                .filter(quad -> quad.getDirection() != front)
-                .forEach(quads::add);
-        //?}
-        canvas.geometry(pose, Canvas.block(state), (last, matrix, consumer) -> {
-            for (BakedQuad quad : quads) {
-                //? if >=1.21.11 {
-                /*int tint = quad.tintIndex();
-                *///?} else {
-                int tint = quad.getTintIndex();
-                //?}
-                int color = quad.isTinted() ? minecraft.getBlockColors().getColor(state, null, null, tint) : -1;
-                float red = (color >> 16 & 0xFF) / 255.0F;
-                float green = (color >> 8 & 0xFF) / 255.0F;
-                float blue = (color & 0xFF) / 255.0F;
-                consumer.putBulkData(last, quad, red, green, blue, 1.0F, light, overlay);
-            }
-        });
-        //?}
     }
 
     /**

@@ -44,7 +44,14 @@ public class C0deFabricClient implements ClientModInitializer {
                 C0deBlocks.TRIGGER_BLOCK, C0deBlocks.TIMER_BLOCK, C0deBlocks.DEBUG_TRIGGER_BLOCK)) {
             cutout(block.get());
         }
-        BlockEntityRendererRegistry.register(C0deBlockEntities.TRIGGER.get(), ProcessRenderers.Camouflage::new);
+        // The camouflage of trigger and display blocks is drawn by their models, with the tint of its block (task 22.2)
+        //? if >=26.1 {
+        /*net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry.register(
+                de.joernott.c0de.client.Camouflage.tintSources(), de.joernott.c0de.client.Camouflage.blocks());
+        *///?} else {
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register(
+                de.joernott.c0de.client.Camouflage::color, de.joernott.c0de.client.Camouflage.blocks());
+        //?}
         BlockEntityRendererRegistry.register(C0deBlockEntities.PID.get(), ProcessRenderers.Pid::new);
         BlockEntityRendererRegistry.register(C0deBlockEntities.DISPLAY.get(), DisplayRenderer::new);
         cutout(C0deBlocks.DISPLAY_BLOCK.get());
@@ -60,9 +67,13 @@ public class C0deFabricClient implements ClientModInitializer {
         net.minecraft.client.gui.screens.MenuScreens.register(
                 C0deMenus.DISK_DRIVE.get(), de.joernott.c0de.client.DiskDriveScreen::new);
         //? if >=1.21.11 {
-        /*net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin.register(plugin -> plugin
-                .modifyModelOnLoad()
-                .register((model, context) -> ExtrudedModel.wrap(context.id(), model)));
+        /*net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin.register(plugin -> {
+            plugin.modifyModelOnLoad().register((model, context) -> ExtrudedModel.wrap(context.id(), model));
+            plugin.modifyBlockModelAfterBake().register((model, context) ->
+                    de.joernott.c0de.client.Camouflage.has(context.state().getBlock())
+                            ? new de.joernott.c0de.client.fabric.FabricCamouflageStateModel(model)
+                            : model);
+        });
         // The text marker is colored by the tint of its item definition (assets/c0de/items/marker.json)
         //? if >=26.1 {
         /^net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(
@@ -80,17 +91,37 @@ public class C0deFabricClient implements ClientModInitializer {
         *///?} else {
         net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin.register(plugin -> plugin
                 .modifyModelAfterBake()
-                .register((model, context) ->
-                        context.topLevelId() == null ? model : ExtrudedModel.wrap(context.topLevelId(), model)));
+                .register((model, context) -> context.topLevelId() == null
+                        ? model
+                        : camouflage(ExtrudedModel.wrap(context.topLevelId(), model), context.topLevelId())));
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
                 C0deClient::itemColor, de.joernott.c0de.content.C0deItems.MARKER.get(),
                 de.joernott.c0de.content.C0deItems.HANDBOOK.get());
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(
                 context -> LineNumbers.render(context.camera()));
         //?}
+        // The development tool that takes screenshots of the blocks (client/RenderCheck)
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(
+                de.joernott.c0de.client.RenderCheck::tick);
         net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(
                 (client, player, clickCount) -> clickCount > 0 && C0deClient.attack());
     }
+
+    //? if <1.21.11 {
+    /** The models of the block states of trigger and display blocks draw their camouflage (task 22.2). */
+    private static net.minecraft.client.resources.model.BakedModel camouflage(
+            net.minecraft.client.resources.model.BakedModel model,
+            net.minecraft.client.resources.model.ModelResourceLocation id) {
+        if (!id.id().getNamespace().equals(de.joernott.c0de.C0de.MOD_ID)
+                || id.variant().equals(net.minecraft.client.resources.model.ModelResourceLocation.INVENTORY_VARIANT)) {
+            return model;
+        }
+        return de.joernott.c0de.client.Camouflage.has(
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(id.id()))
+                ? new de.joernott.c0de.client.fabric.FabricCamouflageModel(model)
+                : model;
+    }
+    //?}
 
     /** Draws the block with transparent pixels. */
     private static void cutout(Block block) {

@@ -26,6 +26,9 @@ rootProject.name = "c0de"
 // The interpreter: plain Java, no dependency on Minecraft or a mod loader
 include("core")
 
+// The libraries of the persistent vault, reduced to the used classes (task 22.3)
+include("vaultlib")
+
 stonecutter {
     create(rootProject) {
         // Creates the nodes `versions/{version}-{loader}`, built with `build.{loader}.gradle.kts`

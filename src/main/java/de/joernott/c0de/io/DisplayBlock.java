@@ -31,13 +31,20 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class DisplayBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
-    public static final BooleanProperty CAMOUFLAGED = BooleanProperty.create("camouflaged");
+    public static final BooleanProperty CAMOUFLAGED = de.joernott.c0de.blockentity.Camouflaged.CAMOUFLAGED;
+
+    /** True if the camouflage is an opaque full block, which hides what is behind it and blocks light. */
+    public static final BooleanProperty OPAQUE = de.joernott.c0de.blockentity.Camouflaged.OPAQUE;
     //? if <26.3
     private static final MapCodec<DisplayBlock> CODEC = simpleCodec(DisplayBlock::new);
 
     public DisplayBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(CAMOUFLAGED, false));
+        registerDefaultState(stateDefinition
+                .any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(CAMOUFLAGED, false)
+                .setValue(OPAQUE, false));
     }
 
     //? if <26.3 {
@@ -49,7 +56,7 @@ public class DisplayBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, CAMOUFLAGED);
+        builder.add(FACING, CAMOUFLAGED, OPAQUE);
     }
 
     @Override
@@ -132,6 +139,25 @@ public class DisplayBlock extends BaseEntityBlock {
                 ? facing.getClockWise(face.getAxis())
                 : facing.getCounterClockWise(face.getAxis());
         level.setBlock(pos, state.setValue(FACING, turned), Block.UPDATE_ALL);
+    }
+
+    /** An opaque camouflage hides what is behind the block; otherwise the block hides nothing. */
+    @Override
+    //? if >=1.21.2 {
+    /*protected net.minecraft.world.phys.shapes.VoxelShape getOcclusionShape(BlockState state) {
+    *///?} else {
+    protected net.minecraft.world.phys.shapes.VoxelShape getOcclusionShape(
+            BlockState state, BlockGetter level, BlockPos pos) {
+    //?}
+        return de.joernott.c0de.blockentity.Camouflaged.occlusionShape(state);
+    }
+
+    @Override
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        float own = super.getShadeBrightness(state, level, pos);
+        return state.getValue(CAMOUFLAGED)
+                ? de.joernott.c0de.blockentity.Camouflaged.shadeBrightness(level, pos, own)
+                : own;
     }
 
     @Override

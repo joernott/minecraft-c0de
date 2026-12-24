@@ -30,7 +30,6 @@ public final class C0deNeoForgeClient {
         //?}
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> {
             C0deBlockEntities.all().forEach(type -> event.registerBlockEntityRenderer(type, PropertiesRenderer::new));
-            event.registerBlockEntityRenderer(C0deBlockEntities.TRIGGER.get(), ProcessRenderers.Camouflage::new);
             event.registerBlockEntityRenderer(C0deBlockEntities.PID.get(), ProcessRenderers.Pid::new);
             event.registerBlockEntityRenderer(C0deBlockEntities.DISPLAY.get(), DisplayRenderer::new);
             event.registerEntityRenderer(C0deEntities.CURSOR.get(), ProcessRenderers.Cursor::new);
@@ -41,11 +40,45 @@ public final class C0deNeoForgeClient {
         // models of the language blocks name the loader of the extruded models (src/main/versioned/block-models)
         modEventBus.addListener(net.neoforged.neoforge.client.event.ModelEvent.RegisterLoaders.class,
                 event -> event.register(de.joernott.c0de.C0de.id("extruded"), ExtrudedModel.LOADER));
+        // The models of the block states of trigger and display blocks draw their camouflage (task 22.2)
+        modEventBus.addListener(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult.class, event -> {
+            var models = event.getBakingResult().blockStateModels();
+            for (var block : de.joernott.c0de.client.Camouflage.blocks()) {
+                for (var state : block.getStateDefinition().getPossibleStates()) {
+                    var model = models.get(state);
+                    if (model != null) {
+                        models.put(state, new de.joernott.c0de.client.neoforge.CamouflageStateModel(model));
+                    }
+                }
+            }
+        });
         ^///?} else {
         modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item.class,
                 event -> event.register(C0deClient::itemColor, C0deItems.MARKER.get(), C0deItems.HANDBOOK.get()));
-        modEventBus.addListener(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult.class,
-                event -> event.getModels().replaceAll(ExtrudedModel::wrap));
+        modEventBus.addListener(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult.class, event -> {
+            var models = event.getModels();
+            models.replaceAll(ExtrudedModel::wrap);
+            // The models of the block states of trigger and display blocks draw their camouflage (task 22.2)
+            for (var block : de.joernott.c0de.client.Camouflage.blocks()) {
+                for (var state : block.getStateDefinition().getPossibleStates()) {
+                    var location = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                    var model = models.get(location);
+                    if (model != null) {
+                        models.put(location, new de.joernott.c0de.client.neoforge.CamouflageModel(model));
+                    }
+                }
+            }
+        });
+        //?}
+        // The camouflage has the tint of its block
+        //? if >=26.1 {
+        /^modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources.class,
+                event -> event.register(
+                        de.joernott.c0de.client.Camouflage.tintSources(), de.joernott.c0de.client.Camouflage.blocks()));
+        ^///?} else {
+        modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block.class,
+                event -> event.register(
+                        de.joernott.c0de.client.Camouflage::color, de.joernott.c0de.client.Camouflage.blocks()));
         //?}
         modEventBus.addListener(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent.class,
                 event -> {
@@ -54,6 +87,10 @@ public final class C0deNeoForgeClient {
                     event.register(C0deMenus.DISPLAY.get(), de.joernott.c0de.client.DisplayScreen::new);
                     event.register(C0deMenus.DISK_DRIVE.get(), de.joernott.c0de.client.DiskDriveScreen::new);
                 });
+        // The development tool that takes screenshots of the blocks (client/RenderCheck)
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                net.neoforged.neoforge.client.event.ClientTickEvent.Post.class,
+                event -> de.joernott.c0de.client.RenderCheck.tick(net.minecraft.client.Minecraft.getInstance()));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered.class, event -> {
                     if (event.isAttack() && C0deClient.attack()) {

@@ -8,6 +8,7 @@ import de.joernott.c0de.block.PidBlock;
 import de.joernott.c0de.block.PropertyBlock;
 import de.joernott.c0de.block.TriggerBlock;
 import de.joernott.c0de.block.ValidatedCodeBlock;
+import de.joernott.c0de.blockentity.Camouflaged;
 import de.joernott.c0de.blockentity.LabelBlockEntity;
 import de.joernott.c0de.blockentity.LiteralBlockEntity;
 import de.joernott.c0de.blockentity.TagBlockEntity;
@@ -58,7 +59,7 @@ public final class C0deBlocks {
         DEBUG_TRIGGER_BLOCK = register(
                 "debug_trigger_block", properties -> new TriggerBlock(properties, TriggerBlock.Kind.DEBUG), trigger());
         PID_BLOCK = register("pid_block", PidBlock::new, bedrock(MapColor.COLOR_BLACK));
-        DISPLAY_BLOCK = register("display_block", de.joernott.c0de.io.DisplayBlock::new, device());
+        DISPLAY_BLOCK = register("display_block", de.joernott.c0de.io.DisplayBlock::new, display());
         IO_BLOCK = register("io_block", de.joernott.c0de.io.IoBlock::new, device());
         LAPTOP = register("laptop", de.joernott.c0de.io.LaptopBlock::new, device());
         DISK_DRIVE = register("disk_drive", de.joernott.c0de.disk.DiskDriveBlock::new, device());
@@ -100,8 +101,7 @@ public final class C0deBlocks {
                 .isViewBlocking((state, level, pos) -> false);
     }
 
-    /** Properties of the trigger blocks: transparent copper and glass. */
-    /** Properties of the devices (display, I/O block, laptop): iron. */
+    /** Properties of the devices (I/O block, laptop, disk drive): iron. */
     private static BlockBehaviour.Properties device() {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL)
@@ -110,15 +110,30 @@ public final class C0deBlocks {
                 .noOcclusion();
     }
 
+    /**
+     * Properties of the display: iron. What it hides behind it depends on its camouflage (the block state
+     * {@code opaque}, task 22.2), so it has no {@code noOcclusion}.
+     */
+    private static BlockBehaviour.Properties display() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .strength(3.0F, 6.0F)
+                .sound(SoundType.METAL)
+                .isViewBlocking((state, level, pos) -> Camouflaged.viewBlocking(state, level, pos, true));
+    }
+
+    /**
+     * Properties of the trigger blocks: transparent copper and glass. With an opaque camouflage they hide what is
+     * behind them (the block state {@code opaque}, task 22.2).
+     */
     private static BlockBehaviour.Properties trigger() {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_ORANGE)
                 .strength(3.0F, 6.0F)
                 .sound(SoundType.COPPER)
-                .noOcclusion()
                 .isRedstoneConductor((state, level, pos) -> false)
                 .isSuffocating((state, level, pos) -> false)
-                .isViewBlocking((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos) -> Camouflaged.viewBlocking(state, level, pos, false))
                 .requiresCorrectToolForDrops();
     }
 

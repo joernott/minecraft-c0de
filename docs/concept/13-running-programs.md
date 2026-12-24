@@ -81,6 +81,8 @@ When a process crashes, its trigger block plays a low note. Processes that end n
 
 A non-camouflaged trigger block looks like a transparent block with copper corners and a golden ball in its center. When camouflaged, it looks like the block it is camouflaged as.
 
+A camouflaged block can't be told from the real block next to it: it is drawn as a part of the world like that block, with the same light, shading, biome tint and random variant (e.g. the rotation of grass). With a camouflage that hides what is behind it (stone, not glass or leaves), it also blocks light and hides the faces of its neighbors like that block; the block states `camouflaged` and `opaque` of trigger and display blocks say so. Only the look is taken over: a block camouflaged as glowstone doesn't glow, and a block camouflaged as glass shows the faces between it and the glass blocks next to it, which glass blocks hide from each other.
+
 #### Crafting
 
 ```json
