@@ -5,16 +5,22 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.joernott.c0de.core.library.Library;
 import de.joernott.c0de.core.library.LibraryRegistry;
+import de.joernott.c0de.core.library.NativeFunction;
 import de.joernott.c0de.core.library.standard.JsonValues;
 import de.joernott.c0de.core.library.standard.StandardLibraries;
+import de.joernott.c0de.core.value.FloatValue;
+import de.joernott.c0de.core.value.IntegerValue;
 import de.joernott.c0de.core.value.StringValue;
+import de.joernott.c0de.core.value.Value;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -184,6 +190,58 @@ class ProgramRunnerTest {
         assertEquals("DIVISION_BY_ZERO", error.get("name"));
         assertEquals(6L, error.get("line"));
         assertFalse(ProgramRunner.succeeded(report));
+    }
+
+    /** The errors of libraries have the names of their INTEGER constants (task 22.1). */
+    @Test
+    void namesTheErrorsOfIncludedLibraries() {
+        String program = """
+                PROGRAM limits
+                NOOP
+                INCLUDE test/errors
+                NOOP
+                FUNCTION main
+                BEGIN
+                    CALL RAISE
+                        PARAMETER code %d ;
+                        PARAMETER message "too far" ;
+                END FUNCTION
+                """;
+        LibraryRegistry libraries = StandardLibraries.registry();
+        libraries.add(new Library() {
+            @Override
+            public String name() {
+                return "test/errors";
+            }
+
+            @Override
+            public Map<String, Value> constants() {
+                Map<String, Value> constants = new LinkedHashMap<>();
+                constants.put("RATIO", new FloatValue(1100));
+                constants.put("TEST_LIMIT", new IntegerValue(1100));
+                return constants;
+            }
+
+            @Override
+            public Map<String, NativeFunction> functions() {
+                return Map.of();
+            }
+        });
+        Map<?, ?> named = (Map<?, ?>) ProgramRunner.run(program.formatted(1100), options(""), libraries)
+                .get("error");
+        assertEquals(1100L, named.get("code"));
+        assertEquals("TEST_LIMIT", named.get("name"));
+        assertEquals("too far", named.get("message"));
+
+        Map<?, ?> unknown = (Map<?, ?>) ProgramRunner.run(program.formatted(1101), options(""), libraries)
+                .get("error");
+        assertEquals(1101L, unknown.get("code"));
+        assertFalse(unknown.containsKey("name"), "no constant has the code");
+
+        Map<?, ?> notIncluded = (Map<?, ?>) ProgramRunner.run(
+                        program.formatted(1100).replace("INCLUDE test/errors", "NOOP"), options(""), libraries)
+                .get("error");
+        assertFalse(notIncluded.containsKey("name"), "the library isn't included");
     }
 
     @Test

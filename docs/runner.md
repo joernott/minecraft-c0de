@@ -87,7 +87,7 @@ screen: []                    # the rows of the screen, without empty rows at th
 written: []                   # the values of WRITE, as name: value
 ```
 
-A crashed program has an `error` with `code`, `name` (for the errors of the language), `message`, `context` and `line`; a stopped one says why in `stopped`.
+A crashed program has an `error` with `code`, `name`, `message`, `context` and `line`; a stopped one says why in `stopped`. The `name` is that of the error of the language, e.g. DIVISION_BY_ZERO. An error of a library (codes from 1000 on) has the name of the INTEGER constant with its code in the first library the program includes that has one, e.g. CANVAS_LIMIT for 1100 in a program that includes c0de_paint/cpaint (since 0.7.3). Other codes, like those a program raises itself with RAISE, have no `name`.
 
 ## Expected values
 

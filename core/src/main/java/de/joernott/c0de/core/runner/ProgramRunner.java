@@ -30,6 +30,7 @@ import de.joernott.c0de.core.validation.Problem;
 import de.joernott.c0de.core.validation.Validation;
 import de.joernott.c0de.core.validation.Validator;
 import de.joernott.c0de.core.value.DebugText;
+import de.joernott.c0de.core.value.IntegerValue;
 import de.joernott.c0de.core.value.StructValue;
 import de.joernott.c0de.core.value.Type;
 import de.joernott.c0de.core.value.Value;
@@ -312,7 +313,7 @@ public final class ProgramRunner {
             report.put("results", results);
         }
         if (cursor.state() == CursorState.CRASHED && cursor.error() != null) {
-            report.put("error", error(cursor.error()));
+            report.put("error", error(cursor.error(), program, libraries));
         }
         if (!cursor.ended()) {
             report.put(
@@ -548,18 +549,41 @@ public final class ProgramRunner {
         return types;
     }
 
-    private static Map<String, Object> error(StructValue error) {
+    private static Map<String, Object> error(StructValue error, Program program, LibraryRegistry libraries) {
         Map<String, Object> result = new LinkedHashMap<>();
         long code = ((Number) JsonValues.tree(error.get("code"))).longValue();
         result.put("code", code);
-        ErrorCode named = code < ErrorCode.FIRST_USER_CODE ? ErrorCode.of((int) code) : null;
-        if (named != null) {
-            result.put("name", named.name());
-        }
+        errorName(code, program, libraries).ifPresent(name -> result.put("name", name));
         result.put("message", error.get("message").text());
         result.put("context", error.get("context").text());
         result.put("line", JsonValues.tree(error.get("line")));
         return result;
+    }
+
+    /**
+     * The name of an error: that of the error of c0de, or for the codes of libraries (from 1000 on) the name of
+     * the INTEGER constant with that code in the first library the program includes that has one, e.g.
+     * CANVAS_LIMIT for 1100 with c0de_paint/cpaint (task 22.1). Empty for other codes.
+     */
+    static Optional<String> errorName(long code, Program program, LibraryRegistry libraries) {
+        if (code < ErrorCode.FIRST_USER_CODE) {
+            return Optional.ofNullable(ErrorCode.of((int) code)).map(ErrorCode::name);
+        }
+        for (Statement statement : program.statements()) {
+            if (statement instanceof Statement.Include include) {
+                Optional<String> name = libraries
+                        .find(include.library())
+                        .flatMap(library -> library.constants().entrySet().stream()
+                                .filter(constant ->
+                                        constant.getValue() instanceof IntegerValue integer && integer.value() == code)
+                                .map(Map.Entry::getKey)
+                                .findFirst());
+                if (name.isPresent()) {
+                    return name;
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     /** The devices of a program in the runner: one screen, the values for INPUT and the keys for INKEY. */

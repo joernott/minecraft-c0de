@@ -2,6 +2,15 @@
 
 All notable changes of the c0de mod. The section of a version is also its changelog on Modrinth.
 
+## 0.7.3
+
+Camouflage that can't be told from the real block, and a smaller mod.
+
+- **Camouflage**: camouflaged trigger and display blocks look exactly like the block they imitate, with its smooth lighting, its shading in corners, its biome color and its random texture rotation; before, every block was lit as a whole, which showed as a pattern of tiles. A block camouflaged with an opaque block also blocks light and hides the faces of its neighbors like that block. Only the look is taken over: a block camouflaged as glowstone doesn't glow, and one camouflaged as glass shows the faces between it and glass next to it. Blocks of existing worlds are corrected when they are loaded.
+- **Smaller and lighter**: the jar shrinks from 8.3 MB to 2.7 MB, and the mod needs about 30 MB less memory on NeoForge: it now contains only the classes of the vault's encryption library that it uses, instead of the whole library.
+- NeoForge 26.2 and 26.3 no longer show "mods loaded with 1 warning" at every start.
+- The program runner names the errors of libraries in its report, e.g. CANVAS_LIMIT of c0de paint, as it does for the errors of the language.
+
 ## 0.7.2
 
 Long programs on servers.
