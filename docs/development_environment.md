@@ -202,3 +202,9 @@ git fetch && git checkout <branch> && git pull
 ./gradlew :1.21.1-fabric:runGametest :1.21.1-neoforge:runGameTestServer
 contrib/itest/smoke.sh               # dedicated servers in Docker
 ```
+
+Found with the release 0.7.3 (task 22.5):
+
+  - The GameTests of Fabric keep their test world (`versions/<node>/build/gametest/world`). A run that failed or was stopped, or a run of months ago, can leave a sheet or a process behind, and a test fails with a message like "The sheet is not empty": delete the folder and run the tests again.
+  - `contrib/itest/smoke.sh` resets the volumes of the servers it tests and replaces the jars in `contrib/docker/mods/<node>`. To keep the worlds and mods of the test servers, save the folder `contrib/docker/mods`, run the test as another Compose project (`COMPOSE_PROJECT_NAME=c0desmoke contrib/itest/smoke.sh`) and put the folder back. A server that needs longer than ten minutes to install gets more time with `TIMEOUT_SECONDS`.
+  - If the downloads of the VM are slow although the computer it runs on is fast, and `/sys/class/net/enp0s3/statistics/rx_length_errors` grows, the network adapter of the computer merges received segments (Receive Segment Coalescing), which a bridged VM can't take: `Disable-NetAdapterRsc` for that adapter on the computer (task 22.5.1).
