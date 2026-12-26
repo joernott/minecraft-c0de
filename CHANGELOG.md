@@ -2,6 +2,13 @@
 
 All notable changes of the c0de mod. The section of a version is also its changelog on Modrinth.
 
+## 0.7.4
+
+Up-to-date libraries.
+
+- **Vault**: the encryption library of the vault is updated (kdbx 26.1.14 with Bouncy Castle 1.87). Vault files stay compatible.
+- c0de is built and tested against the latest Fabric API and NeoForge of every Minecraft version.
+
 ## 0.7.3
 
 Camouflage that can't be told from the real block, and a smaller mod.
