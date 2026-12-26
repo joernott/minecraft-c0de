@@ -22,8 +22,8 @@ java {
 }
 
 dependencies {
-    implementation("de.soderer:kdbx:26.1.10")
-    implementation("org.bouncycastle:bcprov-jdk18on:1.86")
+    implementation("de.soderer:kdbx:26.1.14")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
 }
 
 tasks.shadowJar {

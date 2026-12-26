@@ -954,3 +954,7 @@ I'd like you to look closely at minecraft-c0de and check for optimization potent
 Also, I noticed, that the lighting on camouflaged blocks seems to be off, compared to surrounding blocks or camouflaged copycat blocks. Looking at the screenshot "C:\Users\white\AppData\Roaming\ModrinthApp\profiles\Explorerflotte 1.99.99\screenshots\2026-12-24_14.09.51.png", you can see a clear tile pattern for the camouflaged screen blocks that is not visible on the "real" white terracotta or blue concrete blocks. They should be indistunguishable from the real blocks.
 
 please implement 22.1 and also run the smoke tests, I fixed the connection speed issue. Then publish 0.7.3 and proceed with optimizing c0de-net and c0de-paint as well
+
+## 2026-12-26 – Dependency updates and 0.7.4
+
+update the c0de dependencies and release 0.7.4

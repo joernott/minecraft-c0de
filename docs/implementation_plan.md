@@ -57,6 +57,7 @@ A task is done when
 | 20 | Findings from the first test of c0de paint (0.7.1) | Programs with TYPE go onto disks, constant items stay constants in trigger blocks, arguments of a certain wrong type are red | ✅ |
 | 21 | Findings from the test of c0de paint, part 2 (0.7.2) | Long programs go onto disks and from disks onto sheets, also on servers | ✅ |
 | 22 | Findings of c0de paint 0.2.0 and of the first modpack (0.7.3) | The program runner names the errors of libraries, camouflaged blocks can't be told from the real blocks, and the mod is a third of its size and takes 30 MB less memory on NeoForge | ✅ |
+| 23 | Dependency updates (0.7.4) | c0de uses the latest kdbx and Bouncy Castle in its vault and is built and tested against the latest Fabric API and NeoForge of every node |  |
 
 ## Sprint 0: Concept and plan
 
@@ -504,6 +505,16 @@ After sprint 12, every new Minecraft release is added as a new node in its own s
 | 22.4 | **No warning screen on NeoForge 26.2 and 26.3:** NeoForge 26.2 deprecated `logoFile` in `neoforge.mods.toml` and showed "mods loaded with 1 warning" at every start (found because the render check waited at that screen); the icon is an `iconFile` there. | ✅ |
 | 22.5 | Tests on all nodes, smoke tests of all test servers; release 0.7.3 (requested by the user on 2026-12-24).   Done on 2026-12-25, for the commit 4bbce78. CI: the build workflow (build and GameTests of the ten nodes, the client GameTests of Fabric, the interpreter tests on Windows) and the integration workflow (the smoke test of the ten nodes) are green. VM: `./gradlew build` and the GameTests of all ten nodes pass (62 tests on 1.21.1, 63 on the others); on the three Fabric nodes from 26.1.2 on only with a new test world, as the one of October still had a sheet of an old run ("The sheet is not empty"). Smoke tests on the VM, in a Compose project of their own so the worlds of the test servers are kept: all ten servers load the mod and pass the checks. Seven did so in the first run; 1.21.1-neoforge, 1.21.11-neoforge and 26.1.2-fabric stopped while they installed, because the downloads of the VM broke (22.5.1), and passed when they were run again. Release: `main` and the tag v0.7.3 are 4bbce78; the release workflow failed first with HTTP 429 of Maven Central in one build job and published after its failed jobs were run again: GitHub pre-release with 23 files, Modrinth and CurseForge for the ten nodes. The notes for both findings are in [development_environment.md](development_environment.md#running-the-tests-on-the-vm). | ✅ |
 | 22.5.1 | **The downloads of the VM** were slow (about 100 KB/s, while the computer it runs on had 36 MB/s) and the installation of NeoForge servers failed. Found on 2026-12-25: the VM is bridged to the Wi-Fi adapter of the computer, whose Receive Segment Coalescing merges the TCP segments it receives; the network card of the VM drops the merged frames as too long (`rx_length_errors`, about 10 % of the packets). For the smoke tests the VM accepted long frames, computed their TCP checksums anew and split them for the containers (`~/vm-rsc-workaround.sh on` on the VM: 4 to 6 MB/s); it is switched off again and gone after a reboot. The repair belongs to the computer and is the user's decision: `Disable-NetAdapterRsc -Name "Wi-Fi"` as administrator.   Done on 2026-12-25: found, worked around for the tests and documented. | ✅ |
+
+## Sprint 23: Dependency updates
+
+**Goal:** the libraries c0de ships and the loaders it is built and tested against are up to date (requested by the user on 2026-12-26), released as 0.7.4.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 23.1 | **Libraries of the vault:** kdbx 26.1.10 → 26.1.14 and Bouncy Castle 1.86 → 1.87 in `vaultlib`, which puts only the classes kdbx needs into c0de. No open Dependabot pull requests; JUnit, SnakeYAML Engine, Parchment, Gradle 9.9.4, Stonecutter 0.10.1 and the major versions of the GitHub Actions are the newest. |  |
+| 23.2 | **Fabric API, NeoForge and Loom back-compat:** Loom back-compat 0.4.3 → 0.4.4, and the latest Fabric API and NeoForge of every node, for building and testing (the mod requires any Fabric API): Fabric API 0.116.19 (1.21.1), 0.141.7 (1.21.11), 0.155.5 (26.1.2), 0.161.2 (26.2), 0.170.0 (26.3); NeoForge 21.1.268, 26.1.2.130, 26.2.0.95, 26.3.0.119 (21.11.48 is the newest). Fabric Loader stays 0.19.5 on the 1.21 nodes. |  |
+| 23.3 | Tests on all nodes, smoke tests of all test servers; release 0.7.4 (requested by the user on 2026-12-26). |  |
 
 ## Risks
 
